@@ -1,0 +1,19 @@
+{
+  "name": "mandarin-coach",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "@google/genai": "^3.8.0",
+    "@vercel/blob": "^2.9.0",
+    "next": "16.5.1",
+    "pinyin-pro": "3.29.5",
+    "react": "19.2.0",
+    "react-dom": "19.2.0"
+  }
+}

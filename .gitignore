@@ -1,0 +1,10 @@
+node_modules
+.next
+.env.local
+.vercel
+.claude
+.env*
+voice-samples
+!.env.local.example
+.DS_Store
+*.log
