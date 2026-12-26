@@ -1,9 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
-import { CUES, cueFor, judgeLine, interestFor, addInterest, settleDate, settleMakeup, dueGrudges, emptyDating, moveRival, pulled, RIVAL_ARRIVES, WIN_AT, REVIEW_DAYS } from "../lib/dating/engine.js";
+import { CUES, cueFor, judgeLine, interestFor, addInterest, settleDate, settleMakeup, dueGrudges, emptyDating, moveThreat, pulled, settleTable, WIN_AT, REVIEW_DAYS } from "../lib/dating/engine.js";
 import { DATES, lineById } from "../lib/dating/vivian.js";
-import { CAST, portrait, RIVAL, SCENES } from "../lib/dating/cast.js";
+import { BOTTLE, CAST, portrait, RIVAL, SCENES } from "../lib/dating/cast.js";
 import { missedPlays, practiceBeats, roastsFor } from "../lib/dating/boys.js";
 import { syllables, toPinyin } from "../lib/pinyin.js";
 import { tally, verdictFor } from "../lib/pitch.js";
@@ -31,7 +31,7 @@ test("táng said as tāng becomes soup", () => {
 });
 
 test("every bold line has a trap that each of its slip tones triggers", () => {
-  for (const date of Object.values(DATES)) for (const { bold } of date.beats) {
+  for (const date of Object.values(DATES)) for (const { bold } of [...date.beats, ...date.table.beats]) {
     assert.ok(bold.slips.length, bold.zh);
     for (const slip of bold.slips) for (const at of slip.at) for (const t of slip.heard) {
       const syl = syllables(bold.zh)[at];
@@ -122,7 +122,7 @@ test("if the rival gets there she's gone, however well it was going", () => {
 });
 
 test("wrong tones bring the rival closer, a clean bold line backs him off, a free outcome doesn't move him", () => {
-  const step = (from, outcome, kind = "bold", attempt = 1) => moveRival(from, { outcome, kind, attempt });
+  const step = (from, outcome, kind = "bold", attempt = 1) => moveThreat(from, { outcome, kind, attempt }, RIVAL);
   assert.equal(step(0, "slip"), 1);
   assert.equal(step(1, "miss"), 2);
   assert.equal(step(2, "clean"), 1);
@@ -131,8 +131,27 @@ test("wrong tones bring the rival closer, a clean bold line backs him off, a fre
   assert.equal(step(0, "clean"), 0);
   assert.equal(step(2, "ask"), 2);
   assert.equal(step(2, "unheard"), 2);
-  assert.equal(step(RIVAL_ARRIVES, "slip"), RIVAL_ARRIVES);
-  assert.equal(RIVAL.status.length, RIVAL_ARRIVES + 1);
+  assert.equal(step(RIVAL.limit, "slip"), RIVAL.limit);
+  for (const threat of [RIVAL, BOTTLE]) assert.equal(threat.status.length, threat.limit + 1);
+});
+
+test("at the table every wrong word is a pour, and nothing refills the bottle", () => {
+  const pour = (from, outcome) => moveThreat(from, { outcome, kind: "bold", attempt: 1 }, BOTTLE);
+  assert.equal(pour(0, "slip"), 1);
+  assert.equal(pour(2, "miss"), BOTTLE.limit);
+  assert.equal(pour(2, "clean"), 2);
+  assert.equal(pour(1, "ask"), 1);
+});
+
+test("getting her back from the table turns the loss into a pull; failing leaves it a loss", () => {
+  const lost = settleDate(emptyDating(), { person: "vivian", interest: 30, finished: true, sniped: true, plays: [] }, NOW).dating;
+  const won = settleTable(lost, { person: "vivian", won: true, plays: [play("t1b"), play("t2b", { attempts: 2, heard: "uncle" })] }, NOW + 1);
+  assert.equal(pulled(won), 1);
+  assert.deepEqual([won.people.vivian.dates, won.people.vivian.wins, won.people.vivian.lastWon], [1, 1, true]);
+  assert.deepEqual(Object.keys(won.grudges), ["t2b"]);
+  const failed = settleTable(lost, { person: "vivian", won: false, plays: [play("t1b", { clean: false, heard: "goose" })] }, NOW + 1);
+  assert.equal(pulled(failed), 0);
+  assert.ok(failed.grudges.t1b);
 });
 
 test("the boys roast what you actually said, then make you say it right", () => {
@@ -148,7 +167,7 @@ test("the boys roast what you actually said, then make you say it right", () => 
 });
 
 test("every trap has a roast", () => {
-  for (const date of Object.values(DATES)) for (const { bold } of date.beats) for (const slip of bold.slips) assert.ok(slip.roast, slip.en);
+  for (const date of Object.values(DATES)) for (const { bold } of [...date.beats, ...date.table.beats]) for (const slip of bold.slips) assert.ok(slip.roast, slip.en);
 });
 
 test("walking out keeps your misses but doesn't count as a date", () => {
@@ -183,7 +202,7 @@ test("two devices: dates add up and the latest practice wins", () => {
 });
 
 test("the rival and both endings have art on disk", () => {
-  for (const src of [RIVAL.img, SCENES.gone.src, SCENES.soondubu.src]) assert.ok(existsSync(new URL(`../public${src}`, import.meta.url)), src);
+  for (const src of [RIVAL.img, SCENES.gone.src, SCENES.soondubu.src, SCENES.table.src, ...Object.values(SCENES.table.moods)]) assert.ok(existsSync(new URL(`../public${src}`, import.meta.url)), src);
 });
 
 test("everyone is an adult with a portrait on disk", () => {

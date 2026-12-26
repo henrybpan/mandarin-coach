@@ -3,7 +3,7 @@ import { SCENES } from "../../lib/dating/cast";
 import { missedPlays, roastsFor } from "../../lib/dating/boys";
 
 /** The boys roast you, then you practice the lines you blew. `fixed` is set once you've been through them. */
-export default function Soondubu({ plays, sniped, fixed, onPractice, onAgain, onClose }) {
+export default function Soondubu({ plays, sniped, crashed, fixed, onPractice, onAgain, onClose }) {
   const missed = missedPlays(plays);
   if (fixed) {
     const right = fixed.filter((p) => p.clean).length;
@@ -27,7 +27,7 @@ export default function Soondubu({ plays, sniped, fixed, onPractice, onAgain, on
       <div>
         <h1>Soondubu with the boys</h1>
         <ul className="roasts">
-          {roastsFor(plays, { sniped }).map((r, i) => <li key={i} style={{ animationDelay: `${i * 0.5}s` }}><b>{r.who}</b>{r.text}</li>)}
+          {roastsFor(plays, { sniped, crashed }).map((r, i) => <li key={i} style={{ animationDelay: `${i * 0.5}s` }}><b>{r.who}</b>{r.text}</li>)}
         </ul>
         <div className="row">
           {missed.length > 0 && <button className="primary big" onClick={onPractice}>Say it right this time</button>}

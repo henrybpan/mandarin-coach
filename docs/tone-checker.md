@@ -25,6 +25,7 @@ Known limits:
 
 - Connected speech has only been measured on Mac voices, and low male ones scored worst (47 to 63%). There is no learner speech in the training data.
 - In Vivian's date, ten Mac voices said each trap word on purpose. She reacted, or asked which word it was, this many times out of 10: cut 10, pan-fry 9, soup 8, sleep 8, kiss 6, call 5, sell 4. When they said the bold lines correctly, she blamed them 2 times in 60 and asked once.
+- At the Cluely table, same test: punch 6, uncle 6, goose 5. The correct lines were never blamed (0 in 30), and 3 in 30 weren't heard, which is free.
 
 ## Retraining
 

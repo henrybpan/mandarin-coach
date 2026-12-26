@@ -1,7 +1,7 @@
 import "./globals.css";
 import "./dating.css";
 
-export const metadata = { title: "老师: say it right or get left on read", description: "A Mandarin tone trainer where the wrong tone is the wrong word, and she heard it" };
+export const metadata = { title: "Mission to learn Chinese", description: "A Mandarin tone trainer where the wrong tone is the wrong word, and she heard it" };
 
 export default function RootLayout({ children }) {
   return (

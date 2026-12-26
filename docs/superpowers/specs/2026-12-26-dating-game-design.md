@@ -35,8 +35,9 @@ It has failed if: it blames you for a tone you got right, or you can win without
 2. You say it. One tap to start, it stops when you do. Your pitch is drawn over the target while you talk.
 3. She answers what you actually said. Wrong tone: her reaction, the word she heard, one physical cue, and your recording played next to the right version. Three tries, each worth less. **Every wrong word brings Kevin a step closer**; a clean bold line backs him off one. At four steps she says 等一下，我朋友叫我 and leaves mid-date.
 4. After six lines, 60 interest pulls her (他不会说中文。加我微信吧). Less, and she goes to his table. Playing only safe lines tops out at 54.
-5. Lose her and it's soondubu with the boys. They roast exactly what you said, then you practice those lines with no rival and no score.
-6. Missed lines come back after 1, 3 and 7 days. Miss one again and it starts over.
+5. Lose her and she's at the Cluely table. You get **one shot to crash it**: three lines, all traps, and every wrong word is another pour of Grey Goose. Three pours and she stays. Nothing refills the bottle.
+6. Then it's soondubu with the boys. They roast exactly what you said, then you practice those lines with no rival and no score.
+7. Missed lines come back after 1, 3 and 7 days. Miss one again and it starts over.
 
 If the trap word was too close to call, she asks which one you meant ("糖还是汤？") and the retry is free.
 
@@ -48,6 +49,9 @@ If the trap word was too close to call, she asks which one you meant ("糖还是
 | 我想吃**水饺**, I want dumplings | 睡觉, sleep |
 | 你**教**我吧, teach me | 叫, call |
 | 我还想**见**你, I want to see you again | 剪, cut, or 煎, pan-fry |
+| At the table: 你**饿**了吗, are you hungry | 鹅, goose |
+| At the table: 我不喝**酒**, I don't drink | 舅, uncle |
+| At the table: 跟我**走**吧, leave with me | 揍, punch |
 
 ## Score
 
@@ -66,7 +70,7 @@ Each date follows one of the jokes:
 - **Ms. Zhao, Chairwoman Lin:** the sugar mommies, the bosses
 - **Finale:** dinner with the family, all in Chinese. Kevin can't follow a word.
 
-Kevin and the boys (Danny, Wes, Eric, Jason) are in every date. Real clubs, companies and sororities only appear as parodies.
+Kevin and the boys (Danny, Wes, Eric, Jason) are in every date. Clubs, sororities and Kevin's employer are parodies. The Cluely table and Grey Goose keep their real names because they are the joke; no logos.
 
 ## The rest of the app
 

@@ -1,8 +1,8 @@
-# Lǎoshī: personal Mandarin coach
+# Mission to learn Chinese
 
 A dating game that teaches Mandarin tones. Say a line with the wrong tone and it's a different word, and that's what she hears: ask for sugar (*táng*) and get soup (*tāng*). Kevin, 6'3", gets one step closer every time.
 
-- **Texts.** Three-minute dates, spoken out loud. Bold lines are worth more and hide a tone trap. Say the wrong word too often and Kevin takes her, and you end up at soondubu with the boys, who roast you and make you say it right. Lines you miss come back 1, 3 and 7 days later. Vivian is playable; the rest of the cast is coming.
+- **Texts.** Three-minute dates, spoken out loud. Bold lines are worth more and hide a tone trap. Say the wrong word too often and Kevin takes her, off to the Cluely table. You get one shot to crash it before the Grey Goose runs out. Blow that and you end up at soondubu with the boys, who roast you and make you say it right. Lines you miss come back 1, 3 and 7 days later. Vivian is playable; the rest of the cast is coming.
 - **Prep.** Flashcards (FSRS spaced repetition, from 150 HSK 1 words plus family terms), tone drills, and spoken conversation with Lǎoshī, a tutor powered by Gemini.
 - **Stats.** Daily goal, streak, levels and badges.
 

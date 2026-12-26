@@ -73,7 +73,7 @@ export default function Home() {
       {!busy && (
         <nav className="nav">
           <div className="nav-in">
-            <b className="brand"><span className="zh">老师</span></b>
+            <b className="brand">Mission<span> to learn Chinese</span></b>
             {TABS.map(([k, name]) => {
               const on = k === "cards" ? isPrep(tab) : tab === k;
               return <button key={k} onClick={() => go(k)} className={on ? "on" : ""} aria-current={on ? "page" : undefined}>{name}</button>;

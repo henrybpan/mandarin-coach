@@ -20,15 +20,33 @@ function Missed({ plays }) {
   );
 }
 
-/** You lost her. The only way out is through soondubu. */
-export function Lost({ person, sniped, interest, onBoys, onAgain }) {
+/** You lost her. Crash the table for one shot at getting her back, or go straight to soondubu. */
+export function Lost({ person, sniped, interest, onTable, onBoys, onAgain }) {
   return (
     <div className="outcome">
       <img src={SCENES.gone.src} alt={SCENES.gone.alt} width="768" height="768" />
       <div>
         <h1>{sniped ? `${RIVAL.name} got her` : `${person.name} went to his table`}</h1>
-        <p>{RIVAL.height}. {RIVAL.job}. She didn't even say bye.</p>
+        <p>{RIVAL.height}. {RIVAL.job}. She didn't even say bye. Now she's at the Cluely table.</p>
         {!sniped && <p className="muted">You got to {interest} and needed {WIN_AT}. Bold lines are how you get there.</p>}
+        <div className="row">
+          <button className="primary big" onClick={onTable}>Crash the Cluely table</button>
+          <button className="big" onClick={onBoys}>Get soondubu with the boys</button>
+          <button className="quiet" onClick={onAgain}>Run it back</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** The bottle won. */
+export function Bottled({ onBoys, onAgain }) {
+  return (
+    <div className="outcome">
+      <img src={SCENES.table.src} alt={SCENES.table.alt} width="768" height="768" />
+      <div>
+        <h1>The Grey Goose won</h1>
+        <p>She's having one more. Security says you're not on the list for this table.</p>
         <div className="row">
           <button className="primary big" onClick={onBoys}>Get soondubu with the boys</button>
           <button onClick={onAgain}>Run it back</button>
@@ -39,9 +57,9 @@ export function Lost({ person, sniped, interest, onBoys, onAgain }) {
 }
 
 /** You pulled her, or she's deciding whether to forgive you. */
-export default function Outcome({ person, makeup, plays, ending, pulled, onClose, onAgain }) {
+export default function Outcome({ person, makeup, table, plays, ending, pulled, onClose, onAgain }) {
   const missed = missedPlays(plays);
-  const title = !makeup ? `You pulled ${person.name}` : missed.length ? "She's still not over it" : "Okay, you're forgiven";
+  const title = !makeup ? `You pulled ${person.name}${table ? " off the Cluely table" : ""}` : missed.length ? "She's still not over it" : "Okay, you're forgiven";
   return (
     <div className="outcome">
       <img src={portrait(person, makeup && missed.length ? "offended" : "charmed")} alt="" width="768" height="768" />

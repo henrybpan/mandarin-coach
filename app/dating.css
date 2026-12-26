@@ -1,8 +1,9 @@
 /* nav */
 .nav { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
 .nav-in { max-width: 860px; margin: 0 auto; padding: 6px max(4vw, 12px); display: flex; align-items: center; gap: 2px; }
-.brand { margin-right: auto; font-size: 20px; color: var(--red); }
-.brand .zh { font-weight: 900; }
+.brand { margin-right: auto; font-size: 17px; color: var(--red); }
+.brand { font-weight: 900; font-stretch: 112%; white-space: nowrap; }
+@media (max-width: 700px) { .brand span { display: none; } }
 .nav button { border: 0; background: none; padding: 8px 11px; color: var(--muted); font-weight: 600; }
 .nav button.on { color: var(--ink); box-shadow: inset 0 -3px var(--red); border-radius: 0; }
 .segments { display: grid; grid-template-columns: repeat(3, 1fr); margin-bottom: 20px; border: 1px solid var(--line); border-radius: 12px; padding: 3px; }
@@ -49,10 +50,16 @@ button.quiet { border: 0; background: none; color: var(--muted); padding: 8px 4p
 .her-view .rival[data-step="2"] { transform: translateX(20%); top: 20%; height: 92%; filter: brightness(.8); }
 .her-view .rival[data-step="3"] { transform: translateX(14%); top: 6%; height: 122%; }
 .her-view .rival[data-step="4"] { transform: translateX(0); top: 2%; height: 150%; }
-.rival-note { position: absolute; top: 10px; left: 10px; margin: 0; padding: 4px 11px; border-radius: 99px; background: rgb(17 16 15 / .82); font-size: 14px; font-weight: 600; }
-.rival-note span { color: var(--muted); }
-.rival-note[data-step="3"], .rival-note[data-step="4"] { background: var(--red-deep); }
-.rival-note[data-step="3"] span, .rival-note[data-step="4"] span { color: inherit; }
+/* the bottle at the table: one wrong word, one pour */
+.bottle { position: absolute; right: 14px; top: 10px; height: min(58%, 190px); filter: drop-shadow(0 0 18px rgb(150 200 255 / .55)); }
+.bottle-glass { fill: rgb(214 230 245 / .38); }
+.bottle-fill { fill: #dcecfb; transition: transform .8s cubic-bezier(.2, .8, .3, 1); }
+.bottle-cap { fill: #2b4a78; }
+.bottle text { font-size: 17px; fill: #1f3a63; }
+.threat-note { position: absolute; top: 10px; left: 10px; margin: 0; padding: 4px 11px; border-radius: 99px; background: rgb(17 16 15 / .82); font-size: 14px; font-weight: 600; }
+.threat-note span { color: var(--muted); }
+.threat-note.hot { background: var(--red-deep); }
+.threat-note.hot span { color: inherit; }
 .bubble { position: absolute; left: 14px; right: 14px; bottom: -26px; display: grid; gap: 1px; text-align: left; padding: 12px 18px 13px; border: 0; border-radius: 20px 20px 20px 5px; background: var(--ink); color: #1b1714; animation: pop .25s ease-out; }
 .bubble .zh { font-size: 23px; line-height: 1.3; }
 .bubble .py { font-size: 14px; color: #6b5f52; }
