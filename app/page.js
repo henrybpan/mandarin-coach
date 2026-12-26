@@ -1,33 +1,40 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { load, save, emptyState, dueCards, todayKey } from "../lib/store";
+import Texts from "../components/dating/Texts";
 import Review from "../components/Review";
 import ToneTrainer from "../components/ToneTrainer";
 import Tutor from "../components/Tutor";
 import Toasts from "../components/game/Toasts";
-import LevelChip from "../components/game/LevelChip";
 import { GoalRing, LevelCard, NextGoal, Scenes, Badges } from "../components/game/Journey";
 import { withBadges, dailyGoal } from "../lib/game";
 import { useSync } from "../lib/useSync";
 import VoicePicker from "../components/settings/VoicePicker";
 
-const TABS = [
-  ["today", "Today"],
+const PREP = [
   ["cards", "Flashcards"],
   ["tones", "Tones"],
   ["tutor", "Tutor"],
+];
+const isPrep = (k) => PREP.some(([p]) => p === k);
+const TABS = [
+  ["texts", "Texts"],
+  ["cards", "Prep"],
+  ["today", "Stats"],
   ["settings", "Settings"],
 ];
+const ROUTES = new Set([...TABS, ...PREP].map(([k]) => k));
 
 export default function Home() {
   const [state, setState] = useState(null);
-  const [tab, setTab] = useState("today");
+  const [tab, setTab] = useState("texts");
   const [tutorTopic, setTutorTopic] = useState(null);
+  const [busy, setBusy] = useState(false); // on a date: hide everything else
 
   useEffect(() => {
     setState(load());
     const h = window.location.hash.slice(1);
-    if (TABS.some(([k]) => k === h)) setTab(h);
+    if (ROUTES.has(h)) setTab(h);
   }, []);
 
   const update = useCallback((fn) => {
@@ -63,30 +70,31 @@ export default function Home() {
 
   return (
     <>
-      <nav style={{ position: "sticky", top: 0, zIndex: 5, background: "var(--bg)", borderBottom: "1px solid var(--line)" }}>
-        <div className="wrap row" style={{ padding: "10px max(4vw,16px)", justifyContent: "space-between" }}>
-          <b className="row" style={{ gap: 8 }}>
-            <span className="zh" style={{ background: "var(--red)", color: "#fff", borderRadius: 6, padding: "2px 7px", fontSize: 18 }}>师</span>
-            Lǎoshī
-          </b>
-          <LevelChip state={state} onClick={() => go("today")} />
-          <div className="row" style={{ gap: 4, overflowX: "auto", flexWrap: "nowrap" }}>
-            {TABS.map(([k, name]) => (
-              <button key={k} onClick={() => go(k)} style={{ border: 0, background: tab === k ? "var(--panel)" : "transparent", fontWeight: tab === k ? 700 : 400, padding: "8px 12px", flex: "none" }} aria-current={tab === k ? "page" : undefined}>
-                {name}
-              </button>
-            ))}
+      {!busy && (
+        <nav className="nav">
+          <div className="nav-in">
+            <b className="brand"><span className="zh">老师</span></b>
+            {TABS.map(([k, name]) => {
+              const on = k === "cards" ? isPrep(tab) : tab === k;
+              return <button key={k} onClick={() => go(k)} className={on ? "on" : ""} aria-current={on ? "page" : undefined}>{name}</button>;
+            })}
           </div>
-        </div>
-      </nav>
-      <main className="wrap">
+        </nav>
+      )}
+      <main className={busy ? "" : "wrap"}>
+        {tab === "texts" && <Texts state={state} update={update} refMid={refMid} onVoice={onVoice} onBusy={setBusy} />}
+        {isPrep(tab) && (
+          <div className="segments" role="group" aria-label="Prep">
+            {PREP.map(([k, name]) => <button key={k} onClick={() => go(k)} className={tab === k ? "on" : ""} aria-pressed={tab === k}>{name}</button>)}
+          </div>
+        )}
         {tab === "today" && <Today state={state} go={go} />}
-        {tab === "cards" && <Review state={state} update={update} refMid={refMid} onDone={() => go("tones")} />}
-        {tab === "tones" && <ToneTrainer state={state} update={update} refMid={refMid} onVoice={onVoice} onDone={() => go("tutor")} />}
-        {tab === "tutor" && <Tutor state={state} update={update} refMid={refMid} onVoice={onVoice} initialTopic={tutorTopic} />}
+        {tab === "cards" && <Review state={state} update={update} onDone={() => go("tones")} />}
+        {tab === "tones" && <ToneTrainer state={state} update={update} onVoice={onVoice} onDone={() => go("tutor")} />}
+        {tab === "tutor" && <Tutor state={state} update={update} onVoice={onVoice} initialTopic={tutorTopic} />}
         {tab === "settings" && <Settings state={state} update={update} refMid={refMid} sync={sync} />}
       </main>
-      <Toasts state={state} update={update} quietRef={quietRef} />
+      {!busy && <Toasts state={state} update={update} quietRef={quietRef} />}
     </>
   );
 }
@@ -205,7 +213,7 @@ function Settings({ state, update, refMid, sync }) {
         <label>Speech speed <input type="range" min="0.5" max="1.1" step="0.05" value={s.speechRate} onChange={(e) => set("speechRate", Number(e.target.value))} /> {s.speechRate}×</label>
         <VoicePicker rate={s.speechRate} />
         <p className="small muted" style={{ margin: 0 }}>
-          Voice calibration: {refMid == null ? "not yet. Do a few tone drills so short words can be judged by pitch height." : `learned from your last ${(state.voice || []).length} recordings.`}
+          Voice calibration: {refMid == null ? "not yet. After three recordings, your live pitch line is drawn around your own voice." : `learned from your last ${(state.voice || []).length} recordings.`}
         </p>
       </div>
       <div className="card" style={{ display: "grid", gap: 10 }}>

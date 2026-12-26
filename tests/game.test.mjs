@@ -11,6 +11,7 @@ test("XP rewards quality: correct tones and natural sentences pay more", () => {
   assert.equal(XP.review(1), 1);
   assert.equal(XP.toneDrill(3, 4), 3 * 3 + 2);
   assert.equal(XP.toneDrill(4, 4), 4 * 3 + 2 + 5); // perfect bonus
+  assert.equal(XP.toneDrill(0, 4), 0); // all wrong earns nothing
   assert.equal(XP.tutorTurn({ natural: true, toneRight: 2 }), 10 + 5 + 4);
   assert.equal(XP.tutorTurn({ natural: false, toneRight: 0 }), 10);
 });

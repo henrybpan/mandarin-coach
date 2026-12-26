@@ -1,74 +1,62 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { analyzeTones, trackPitch } from "../lib/pitch.js";
+import { readFileSync } from "node:fs";
+import { analyzeTones, trackPitch, verdictFor, templateFor } from "../lib/pitch.js";
+import { livePitch } from "../lib/tone/track.js";
+import { syllables } from "../lib/pinyin.js";
 
-const SR = 48000;
-const ST = (base, st) => base * Math.pow(2, st / 12);
-
-// Contours in semitones relative to speaker mid, sampled over the syllable.
-const SHAPES = {
-  1: (x) => 4,
-  2: (x) => -0.5 + 5 * x * x,
-  3: (x) => -2 - 3 * Math.sin(Math.PI * Math.min(1, x * 1.2)) - (x > 0.8 ? -10 * (x - 0.8) : 0),
-  4: (x) => 5 - 9.5 * x,
+const SR = 16000;
+const recording = (name) => {
+  const b = readFileSync(new URL(`./fixtures/${name}.s16`, import.meta.url));
+  return Float32Array.from({ length: b.length >> 1 }, (_, i) => b.readInt16LE(i * 2) / 32768);
 };
+const tone = (hz, seconds, sr = 48000) => Float32Array.from({ length: seconds * sr }, (_, i) => 0.3 * Math.sin((2 * Math.PI * hz * i) / sr) + 0.1 * Math.sin((4 * Math.PI * hz * i) / sr));
+const detect = (name, expected) => analyzeTones(recording(name), SR, expected).results.map((r) => r.detected);
 
-// Synthesize a voice-like harmonic signal: syllables with given tones, optional gaps.
-function synth(tones, { mid = 120, dur = 0.26, gap = 0.06, noise = 0.003 } = {}) {
-  const parts = [];
-  let phase = 0;
-  parts.push(new Float32Array(Math.round(SR * 0.15)));
-  for (const tone of tones) {
-    const n = Math.round(SR * dur);
-    const buf = new Float32Array(n);
-    for (let i = 0; i < n; i++) {
-      const x = i / n;
-      const f0 = ST(mid, SHAPES[tone](x));
-      phase += (2 * Math.PI * f0) / SR;
-      const env = Math.sin(Math.PI * x) ** 0.6;
-      let s = 0;
-      for (let h = 1; h <= 6; h++) s += Math.sin(phase * h) / h;
-      buf[i] = 0.25 * env * s + noise * (Math.random() * 2 - 1);
-    }
-    parts.push(buf);
-    if (gap) parts.push(new Float32Array(Math.round(SR * gap)));
+test("tracks a steady pitch from low male to high female voices", () => {
+  for (const hz of [70, 120, 200, 380]) {
+    const f = trackPitch(tone(hz, 0.5), 48000).filter((x) => x.f0).map((x) => x.f0).sort((a, b) => a - b);
+    assert.ok(Math.abs(f[f.length >> 1] - hz) < hz * 0.02, `${hz} Hz read as ${f[f.length >> 1]}`);
   }
-  parts.push(new Float32Array(Math.round(SR * 0.15)));
-  const total = parts.reduce((s, p) => s + p.length, 0);
-  const out = new Float32Array(total);
-  let o = 0;
-  for (const p of parts) { out.set(p, o); o += p.length; }
-  return out;
-}
-
-test("tracks a steady 200 Hz tone", () => {
-  const n = SR / 2, buf = new Float32Array(n);
-  for (let i = 0; i < n; i++) buf[i] = 0.3 * Math.sin((2 * Math.PI * 200 * i) / SR) + 0.1 * Math.sin((4 * Math.PI * 200 * i) / SR);
-  const f = trackPitch(buf, SR).filter((x) => x.f0);
-  const med = f.map((x) => x.f0).sort((a, b) => a - b)[f.length >> 1];
-  assert.ok(Math.abs(med - 200) < 3, `median ${med}`);
 });
 
-for (const [label, tones, opts] of [
-  ["four tones with pauses (male)", [1, 2, 3, 4], { mid: 120 }],
-  ["four tones with pauses (female)", [4, 3, 2, 1], { mid: 220 }],
-  ["connected speech, no pauses", [3, 4, 1, 2, 4], { mid: 140, gap: 0 }],
-  ["tone pairs", [2, 4, 4, 2, 1, 3], { mid: 180, gap: 0.03 }],
-]) {
-  test(`classifies ${label}`, () => {
-    const audio = synth(tones, opts);
-    const expected = tones.map((tone, i) => ({ char: String(i), tone }));
-    const res = analyzeTones(audio, SR, expected);
+test("the live line reads the same pitch from one short buffer", () => {
+  for (const hz of [90, 220]) assert.ok(Math.abs(livePitch(tone(hz, 0.05), 48000) - hz) < hz * 0.03);
+  assert.equal(livePitch(new Float32Array(2048), 48000), 0);
+});
+
+for (const t of [1, 2, 3, 4]) {
+  test(`hears a native speaker's tone ${t}`, () => assert.deepEqual(detect(`ma${t}`, [{ char: "妈", base: "ma", tone: t }]), [t]));
+}
+
+for (const [file, word] of [["xuexi", "学习"], ["zaijian", "再见"], ["tushuguan", "图书馆"]]) {
+  test(`never marks a native speaker's ${word} wrong`, () => {
+    const res = analyzeTones(recording(file), SR, syllables(word));
     assert.ok(res.ok);
-    const got = res.results.map((r) => r.detected);
-    const correct = got.filter((t, i) => t === tones[i]).length;
-    assert.ok(correct >= tones.length - (opts.gap === 0 ? 1 : 0), `expected ${tones} got ${got}`);
+    assert.deepEqual(res.results.filter((r) => r.verdict === "wrong"), []);
   });
 }
 
-test("flags a wrong tone", () => {
-  const audio = synth([4], { mid: 130 });
-  const res = analyzeTones(audio, SR, [{ char: "好", tone: 3 }], null);
-  assert.equal(res.results[0].detected, 4);
-  assert.equal(res.results[0].verdict, "wrong");
+test("flags a clearly wrong tone and says which one it heard", () => {
+  const [r] = analyzeTones(recording("ma4"), SR, [{ char: "马", base: "ma", tone: 3 }]).results;
+  assert.equal(r.verdict, "wrong");
+  assert.equal(r.detected, 4);
+});
+
+test("verdicts are cautious: only a confident mismatch is wrong", () => {
+  assert.equal(verdictFor(3, [0.01, 0.02, 0.02, 0.95]).verdict, "wrong");
+  assert.equal(verdictFor(3, [0.05, 0.35, 0.1, 0.5]).verdict, "unsure");
+  assert.equal(verdictFor(3, [0.05, 0.6, 0.3, 0.05]).verdict, "ok");
+  assert.equal(verdictFor(0, [0, 0, 0, 1]).verdict, "neutral");
+  assert.equal(verdictFor(2, null).verdict, "missing");
+});
+
+test("silence and too-short recordings ask for another try instead of judging", () => {
+  assert.equal(analyzeTones(new Float32Array(SR), SR, syllables("你好")).ok, false);
+  assert.equal(analyzeTones(recording("ma1"), SR, syllables("我可以问你一个问题吗")).ok, false);
+});
+
+test("every tone has a shape to draw and neutral has none", () => {
+  for (const t of [1, 2, 3, 4]) assert.equal(templateFor(t).length, 7);
+  assert.equal(templateFor(0), null);
 });

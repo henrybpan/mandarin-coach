@@ -1,22 +1,24 @@
 # Lǎoshī: personal Mandarin coach
 
-A web app for a daily 30-minute routine:
+A dating game that teaches Mandarin tones. Say a line with the wrong tone and it's a different word, and that's what she hears: ask for sugar (*táng*) and get soup (*tāng*). Kevin, 6'3", gets one step closer every time.
 
-1. **Flashcards (10 min).** FSRS spaced repetition (the same algorithm as modern Anki), starting from 150 HSK 1 words plus family terms. Each word has a reading card and a listening card. Tap "Say it" on any card to get a tone check.
-2. **Tone drills (5 min).** Record yourself. Your pitch curve is drawn over the ideal tone shape for each syllable, and wrong tones are flagged.
-3. **Tutor conversation (15 min).** Talk out loud with Lǎoshī (powered by Gemini). Each reply comes with feedback on your tones, grammar and word choice. Words you miss are added to your flashcards automatically.
+- **Texts.** Three-minute dates, spoken out loud. Bold lines are worth more and hide a tone trap. Say the wrong word too often and Kevin takes her, and you end up at soondubu with the boys, who roast you and make you say it right. Lines you miss come back 1, 3 and 7 days later. Vivian is playable; the rest of the cast is coming.
+- **Prep.** Flashcards (FSRS spaced repetition, from 150 HSK 1 words plus family terms), tone drills, and spoken conversation with Lǎoshī, a tutor powered by Gemini.
+- **Stats.** Daily goal, streak, levels and badges.
+
+Design: `docs/superpowers/specs/2026-12-26-dating-game-design.md`. Rules in `lib/dating/engine.js`, lines in `lib/dating/vivian.js`, screens in `components/dating/`.
 
 Live at **https://mandarin-coach-ebon.vercel.app**. Enter the tutor passcode once in **Settings**.
 
 ## Game layer
 
-Feedback-style mechanics that point at the real goal (talking with family in China), not prizes:
+These run across dates and prep, and point at the real goal (talking with family in China):
 
 - **XP and levels.** XP pays most for right tones and sentences Lǎoshī had nothing to improve. New level bands offer (never force) a harder tutor level.
 - **Daily goal ring** for flashcards, tones and conversation, with an optional bonus round.
 - **Streak with freezes.** Every 7 practice days earns a freeze (max 2) that covers a missed day. Total days practiced is always shown.
 - **Road to China scenes.** Each tutor topic is mastered with 10 replies that needed at most one correction.
-- **Seals.** 11 milestone badges plus 3 hidden ones. The Today page always shows the next milestone.
+- **Seals.** 11 milestone badges plus 3 hidden ones. The Stats page always shows the next milestone.
 - **Tone combo** for perfect drills in a row.
 
 Logic lives in `lib/game.js` (unit tested); UI in `components/game/`.
@@ -50,10 +52,11 @@ npx vercel deploy --prod
 
 ## How tone checking works
 
-- Your recording is pitch-tracked in the browser with the YIN algorithm, split into syllables and compared with the expected tone of each character. Expected tones include tone changes (你好 → ní hǎo, 不对 → bú duì, 一个 → yí gè).
-- In the tutor, Chrome's speech recognition finds out which words you said. The pitch tracker then checks whether your tones matched those words. Speech recognition alone can't do this, because it auto-corrects wrong tones into the word you meant.
-- It's about 93% accurate on clean test audio. Expect less on real voices, especially in fast connected speech. Pausing briefly between syllables helps. "?" marks mean it isn't sure.
-- After a few drills it learns your normal speaking pitch, so it can judge high versus low on single words.
+Your recording is analyzed in the browser: it tracks your pitch, splits it into syllables and compares each one with the tone it should have, including tone changes (你好 → ní hǎo, 不对 → bú duì, 一个 → yí gè). When it isn't sure it says so, and that never counts against you.
+
+In the tutor, Chrome's speech recognition finds out which words you said and the tone checker then checks how you said them. Speech recognition alone can't do this, because it auto-corrects wrong tones into the word you meant.
+
+Accuracy, limits and retraining: `docs/tone-checker.md`.
 
 ## Your data
 

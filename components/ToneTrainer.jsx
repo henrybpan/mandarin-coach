@@ -2,6 +2,7 @@
 import { useMemo, useState } from "react";
 import { HSK1 } from "../lib/deck";
 import { syllables } from "../lib/pinyin";
+import { tally } from "../lib/pitch";
 import { speak } from "../lib/speech";
 import RecordButton from "./RecordButton";
 import PitchPlot, { ToneSummary } from "./PitchPlot";
@@ -24,7 +25,7 @@ const pick = (arr, not) => {
   return x;
 };
 
-export default function ToneTrainer({ state, update, refMid, onVoice, onDone }) {
+export default function ToneTrainer({ state, update, onVoice, onDone }) {
   const [set, setSet] = useState("Four tones");
   const [item, setItem] = useState(() => SETS["Four tones"][0]);
   const [result, setResult] = useState(null);
@@ -39,9 +40,8 @@ export default function ToneTrainer({ state, update, refMid, onVoice, onDone }) 
     setResult(analysis);
     if (!analysis?.ok) return;
     onVoice?.(analysis.uttMid);
-    const scored = analysis.results.filter((r) => r.tone !== 0);
-    const correct = scored.filter((r) => r.verdict === "ok").length;
-    const total = scored.length;
+    const { correct, total } = tally(analysis.results);
+    if (!total) return; // nothing it was sure about
     update((s) => {
       let next = bumpDay({ ...s, toneLog: [...s.toneLog, { t: Date.now(), item, correct, total }].slice(-500) }, "toneDrills");
       next = patchGame(next, (g) => {
@@ -85,7 +85,7 @@ export default function ToneTrainer({ state, update, refMid, onVoice, onDone }) 
         <p className="small muted">Colors: <span style={{ color: "var(--t1)" }}>1 high</span> · <span style={{ color: "var(--t2)" }}>2 rising</span> · <span style={{ color: "var(--t3)" }}>3 low dip</span> · <span style={{ color: "var(--t4)" }}>4 falling</span></p>
         <div className="row" style={{ justifyContent: "center" }}>
           <button onClick={() => speak(set === "Four tones" ? [...item].join("，") : item, rate)}>▶ Hear it</button>
-          <RecordButton label="Record" expectedText={item} recognize={false} refMid={refMid} onResult={onResult} />
+          <RecordButton label="Record" expectedText={item} recognize={false} onResult={onResult} />
           <button onClick={() => next()}>Skip →</button>
         </div>
         {result && (

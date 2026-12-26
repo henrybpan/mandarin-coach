@@ -75,7 +75,7 @@ function SceneBar({ progress, topic }) {
   );
 }
 
-export default function Tutor({ state, update, refMid, onVoice, initialTopic }) {
+export default function Tutor({ state, update, onVoice, initialTopic }) {
   const chat = state.chat || { topic: TOPICS[0], messages: [], started: 0 };
   const [topic, setTopic] = useState(initialTopic || chat.topic);
   const [text, setText] = useState("");
@@ -208,7 +208,7 @@ export default function Tutor({ state, update, refMid, onVoice, initialTopic }) 
       {chat.messages.length > 0 && (
         <div className="card" style={{ position: "sticky", bottom: 12, marginTop: 16, boxShadow: "0 6px 24px rgba(0,0,0,.08)" }}>
           <div className="row">
-            <RecordButton label="Speak" refMid={refMid} onResult={onSpoken} disabled={busy} />
+            <RecordButton label="Speak" onResult={onSpoken} disabled={busy} />
             <form onSubmit={onType} className="row" style={{ flex: "1 1 260px" }}>
               <input value={text} onChange={(e) => setText(e.target.value)} placeholder="…or type (汉字, pinyin or English)" style={{ flex: 1 }} aria-label="Type your answer" />
               <button type="submit" disabled={busy || !text.trim()}>Send</button>

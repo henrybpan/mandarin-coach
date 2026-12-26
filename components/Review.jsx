@@ -15,7 +15,7 @@ const BUTTONS = [
   [4, "Easy"],
 ];
 
-export default function Review({ state, update, refMid, onDone }) {
+export default function Review({ state, update, onDone }) {
   const [revealed, setRevealed] = useState(false);
   const [check, setCheck] = useState(null);
   const [tick, setTick] = useState(0);
@@ -101,7 +101,7 @@ export default function Review({ state, update, refMid, onDone }) {
             <div className="muted" style={{ fontSize: 18 }}>{card.english}</div>
             <div className="row" style={{ justifyContent: "center", marginTop: 8 }}>
               <button onClick={() => speak(card.hanzi, rate)}>▶ Hear it</button>
-              <RecordButton label="Say it" expectedText={card.hanzi} recognize={false} refMid={refMid} onResult={(r) => setCheck(r.analysis)} />
+              <RecordButton label="Say it" expectedText={card.hanzi} recognize={false} onResult={(r) => setCheck(r.analysis)} />
             </div>
             {check && (
               <div style={{ textAlign: "left", marginTop: 8 }}>
