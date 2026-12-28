@@ -7,6 +7,7 @@ import { datingOf, dueGrudges, pulled, settleDate, settleMakeup, settleTable } f
 import { addXp } from "../../lib/game";
 import { bumpDay } from "../../lib/store";
 import DateScreen from "./DateScreen";
+import Night from "../night/Night";
 import Inbox from "./Inbox";
 import Outcome, { Bottled, Lost } from "./Outcome";
 import Soondubu from "./Soondubu";
@@ -35,12 +36,13 @@ function logPractice(state, plays) {
 
 /**
  * The home screen and everything a night out can turn into:
+ * inbox -> night (a real conversation, see components/night), or the older tone-trap date:
  * inbox -> date -> pulled | lost -> table -> pulled | bottled -> boys (soondubu) -> practice -> boys -> inbox,
  * plus make-up sessions.
  */
 export default function Texts({ state, update, refMid, onVoice, onBusy }) {
   const [scene, setScene] = useState({ name: "inbox" });
-  const go = (next) => { setScene(next); onBusy(Boolean(next.beats)); window.scrollTo(0, 0); };
+  const go = (next) => { setScene(next); onBusy(Boolean(next.beats) || next.name === "night"); window.scrollTo(0, 0); };
   const dating = datingOf(state);
   const home = () => go({ name: "inbox" });
 
@@ -80,7 +82,7 @@ export default function Texts({ state, update, refMid, onVoice, onBusy }) {
     go({ name: "boys", id: scene.id, plays: scene.plays, sniped: scene.sniped, crashed: scene.crashed, fixed: plays });
   }
 
-  const person = scene.id ? personById(scene.id) : null;
+  const person = scene.id && scene.name !== "night" ? personById(scene.id) : null;
   const boys = () => go({ ...scene, name: "boys" });
   const again = () => startDate(scene.id);
   const talk = { person, beats: scene.beats, refMid, rate: state.settings.speechRate, onVoice };
@@ -93,6 +95,7 @@ export default function Texts({ state, update, refMid, onVoice, onBusy }) {
     case "bottled": return <Bottled onBoys={boys} onAgain={again} />;
     case "boys": return <Soondubu plays={scene.plays} sniped={scene.sniped} crashed={scene.crashed} fixed={scene.fixed} onPractice={startPractice} onAgain={again} onClose={home} />;
     case "outcome": return <Outcome person={person} makeup={scene.makeup} table={scene.table} plays={scene.plays} pulled={scene.pulled} ending={scene.makeup ? null : scene.table ? DATES[scene.id].table.win : DATES[scene.id].win} onClose={home} onAgain={scene.makeup ? null : again} />;
-    default: return <Inbox state={state} onDate={startDate} onMakeup={startMakeup} />;
+    case "night": return <Night key={scene.run} id={scene.id} state={state} update={update} refMid={refMid} onVoice={onVoice} onClose={home} />;
+    default: return <Inbox state={state} onNight={(id) => go({ name: "night", id, run: Date.now() })} onDate={startDate} onMakeup={startMakeup} />;
   }
 }

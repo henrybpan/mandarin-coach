@@ -1,6 +1,6 @@
 # How the tone checker works
 
-The tone check runs in the browser and sends no audio anywhere. (The tutor also uses Chrome's speech recognition to get the words, and Chrome does send that audio to Google.)
+The tone check runs in the browser and sends no audio anywhere. (The tutor also uses Chrome's speech recognition to get the words, and Chrome does send that audio to Google. Dates with Vivian send the recording to Gemini, but not for tones.)
 
 1. **Pitch** (`lib/tone/track.js`): several pitch candidates per frame (YIN), then the smoothest path through them.
 2. **Syllables** (`lib/tone/align.js`): splits the recording using the sounds the line should contain. *ch*, *sh*, *t* and so on leave a gap in the voice; *m*, *n*, *w* only leave a dip in loudness.
@@ -23,6 +23,7 @@ The checker it replaced got about 63% of Yue Tan's syllables right and marked 19
 
 Known limits:
 
+- **Natural speech gets blamed too often.** On sentences from two natural-sounding Google voices, it marked 5 to 10 of about 27 correct tones "wrong". That is why Vivian's nights only check tones on single new words, never in conversation.
 - Connected speech has only been measured on Mac voices, and low male ones scored worst (47 to 63%). There is no learner speech in the training data.
 - In Vivian's date, ten Mac voices said each trap word on purpose. She reacted, or asked which word it was, this many times out of 10: cut 10, pan-fry 9, soup 8, sleep 8, kiss 6, call 5, sell 4. When they said the bold lines correctly, she blamed them 2 times in 60 and asked once.
 - At the Cluely table, same test: punch 6, uncle 6, goose 5. The correct lines were never blamed (0 in 30), and 3 in 30 weren't heard, which is free.

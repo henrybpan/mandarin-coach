@@ -1,12 +1,13 @@
 # Mission to learn Chinese
 
-A dating game that teaches Mandarin tones. Say a line with the wrong tone and it's a different word, and that's what she hears: ask for sugar (*táng*) and get soup (*tāng*). Kevin, 6'3", gets one step closer every time.
+A dating game that teaches you to speak Mandarin, starting from zero. You learn a few words by ear, build sentences from memory, then talk to her. She improvises, and she only uses Chinese you know. When she can't follow you, Kevin, 6'3", gets one step closer.
 
-- **Texts.** Three-minute dates, spoken out loud. Bold lines are worth more and hide a tone trap. Say the wrong word too often and Kevin takes her, off to the Cluely table. You get one shot to crash it before the Grey Goose runs out. Blow that and you end up at soondubu with the boys, who roast you and make you say it right. Lines you miss come back 1, 3 and 7 days later. Vivian is playable; the rest of the cast is coming.
+- **Texts.** Three nights with Vivian, each one a real spoken conversation with a story and three things to find out. Ask her in English when you don't know a word. Words you use come back later at growing gaps. Lose her and she's at the Cluely table, then it's soondubu with the boys.
+- **Tone traps** (on the Texts page). Scripted three-minute dates where the wrong tone is a different word: ask for sugar (*táng*) and get soup (*tāng*). Bold lines are worth more and hide a tone trap. Say the wrong word too often and Kevin takes her, off to the Cluely table. You get one shot to crash it before the Grey Goose runs out. Blow that and you end up at soondubu with the boys, who roast you and make you say it right. Lines you miss come back 1, 3 and 7 days later. Vivian is playable; the rest of the cast is coming.
 - **Prep.** Flashcards (FSRS spaced repetition, from 150 HSK 1 words plus family terms), tone drills, and spoken conversation with Lǎoshī, a tutor powered by Gemini.
 - **Stats.** Daily goal, streak, levels and badges.
 
-Design: `docs/superpowers/specs/2026-12-26-dating-game-design.md`. Rules in `lib/dating/engine.js`, lines in `lib/dating/vivian.js`, screens in `components/dating/`.
+Design: `docs/superpowers/specs/2026-12-26-dating-game-design.md`. Nights: story in `lib/nights/story.js`, what she's told in `lib/nights/prompt.js`, screens in `components/night/`. Tone traps: `lib/dating/` and `components/dating/`.
 
 Live at **https://mandarin-coach-ebon.vercel.app**. Enter the tutor passcode once in **Settings**.
 
@@ -58,7 +59,13 @@ In the tutor, Chrome's speech recognition finds out which words you said and the
 
 Accuracy, limits and retraining: `docs/tone-checker.md`.
 
+## Vivian's voice
+
+Her voice is `gemini-3.8-flash-tts`. The server tries Vercel AI Gateway first, which needs credit on the Vercel account, then your Gemini key, which gives 10 lines a day for free. After that the browser's voice takes over.
+
 ## Your data
+
+When you talk to Vivian or the tutor, your recording goes to Google's Gemini. On the free tier Google may use it to improve its products. The tone checker runs in your browser and sends nothing.
 
 Progress is saved in your browser's local storage. Use **Settings → Copy backup** now and then.
 

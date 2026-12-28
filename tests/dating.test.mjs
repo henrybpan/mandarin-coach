@@ -85,7 +85,7 @@ test("a low tone that turns into a rising one gets its own hint", () => {
 
 test("lines read the way people say them", () => {
   assert.equal(toPinyin("我周五有空"), "wǒ zhōu wǔ yǒu kòng");
-  assert.equal(toPinyin("谁教你的"), "shuí jiāo nǐ de");
+  assert.equal(toPinyin("谁教你的"), "shéi jiāo nǐ de");
   assert.equal(toPinyin("我朋友"), "wǒ péng you");
   assert.equal(syllables("谢谢")[1].tone, 0);
 });

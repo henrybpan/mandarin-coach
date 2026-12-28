@@ -1,7 +1,8 @@
 import "./globals.css";
 import "./dating.css";
+import "./night.css";
 
-export const metadata = { title: "Mission to learn Chinese", description: "A Mandarin tone trainer where the wrong tone is the wrong word, and she heard it" };
+export const metadata = { title: "Mission to learn Chinese", description: "Learn to speak Mandarin from zero by talking your way through dates that nobody scripted" };
 
 export default function RootLayout({ children }) {
   return (

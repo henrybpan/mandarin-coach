@@ -1,18 +1,32 @@
 "use client";
 import { CAST, portrait, RIVAL } from "../../lib/dating/cast";
-import { datingOf, dueGrudges, openGrudges, pulled } from "../../lib/dating/engine";
+import { datingOf, dueGrudges, pulled } from "../../lib/dating/engine";
 import { streakInfo } from "../../lib/game";
+import { dueWords, nextNight } from "../../lib/nights/progress";
+import { NIGHTS } from "../../lib/nights/story";
 
-// Her latest text, based on how things stand between you.
-function lastText(dating, person) {
-  const history = dating.people[person.id];
-  const due = dueGrudges(dating, person.id);
-  const open = openGrudges(dating, person.id);
-  const named = (list) => list.find((g) => g.heard)?.heard;
-  if (due.length) return { text: named(due) ? `we need to talk about “${named(due)}”` : "say that thing again, but right this time", badge: due.length };
-  if (open.length) return { text: named(open) ? `still thinking about “${named(open)}”. talk soon` : "talk soon", badge: 0 };
-  if (!history) return { text: "who gave you my number", badge: 1 };
-  return { text: history.lastWon ? "friday. don't be late" : "lol sorry my friend needed me", badge: 0 };
+// The story so far: each night you've had, the one you're on, and what's locked.
+function Story({ dating, tonight, onNight }) {
+  return (
+    <section>
+      <h2>You and Vivian</h2>
+      <ol className="story">
+        {NIGHTS.map((n, i) => {
+          const past = dating.nights[n.id];
+          const open = past?.won || n.id === tonight?.id;
+          return (
+            <li key={n.id} className={past?.won ? "done" : open ? "on" : ""}>
+              <button disabled={!open} onClick={() => onNight(n.id)}>
+                <span className="story-n" aria-hidden="true">{past?.won ? "✓" : i + 1}</span>
+                <span><b>{n.title}</b><br /><span className="small muted">{open ? n.can : "Finish the night before first"}</span></span>
+                {past?.think && <span className="small muted">{past.think}s to answer</span>}
+              </button>
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
 }
 
 function Row({ person }) {
@@ -25,11 +39,16 @@ function Row({ person }) {
   );
 }
 
-export default function Inbox({ state, onDate, onMakeup }) {
+export default function Inbox({ state, onNight, onDate, onMakeup }) {
   const dating = datingOf(state);
   const streak = streakInfo(state.days);
   const [lead, ...rest] = CAST;
-  const { text, badge } = lastText(dating, lead);
+  const last = NIGHTS[NIGHTS.length - 1];
+  const tonight = nextNight(dating);
+  const forgetting = dueWords(dating, last.id);
+  // story finished: go again on the night whose words are fading, or the last one
+  const replay = NIGHTS.find((n) => n.words.some((w) => forgetting.includes(w.zh))) || last;
+  const night = tonight || replay;
   const due = dueGrudges(dating, lead.id).length;
   const tiers = [...new Set(rest.map((p) => p.tier))];
   return (
@@ -40,13 +59,22 @@ export default function Inbox({ state, onDate, onMakeup }) {
         <img src={portrait(lead, dating.people[lead.id]?.lastWon ? "charmed" : null)} alt="Vivian, holding a boba tea in Chinatown at night" width="768" height="768" />
         <div className="lead-text">
           <h1>{lead.name} <span className="zh">{lead.zh}</span></h1>
-          <p className="lead-msg">{text}{badge > 0 && <span className="badge" aria-label={`${badge} new`}>{badge}</span>}</p>
+          <p className="lead-msg">{tonight ? night.blurb : "Friday. Don't be late."}</p>
           <div className="row">
-            {due > 0 && <button className="primary big" onClick={() => onMakeup(lead.id)}>Make it up to her</button>}
-            <button className={due ? "" : "primary big"} onClick={() => onDate(lead.id)}>{dating.people[lead.id] ? "Take her out again" : "Text her back"}</button>
+            <button className="primary big" onClick={() => onNight(night.id)}>{!tonight ? "Take her out again" : night === NIGHTS[0] ? "Talk to her" : "See her again"}</button>
+            {forgetting.length > 0 && <span className="small">{forgetting.length} {forgetting.length === 1 ? "word is" : "words are"} fading</span>}
           </div>
         </div>
       </article>
+      <Story dating={dating} tonight={tonight} onNight={onNight} />
+      <section className="traps">
+        <h2>Tone traps</h2>
+        <p className="muted">The scripted date where one wrong tone turns “sugar” into “soup”. Good for tones, not for talking.</p>
+        <div className="row">
+          <button onClick={() => onDate(lead.id)}>Play the traps</button>
+          {due > 0 && <button onClick={() => onMakeup(lead.id)}>Redo {due} you missed</button>}
+        </div>
+      </section>
       {tiers.map((tier) => (
         <section key={tier}>
           <h2>{tier === lead.tier ? "Also in your phone" : tier}</h2>
